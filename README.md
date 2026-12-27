@@ -1,8 +1,29 @@
+<div align="center">
+
 # ToolSmith
 
-ToolSmith turns API documentation into tested MCP tools that AI agents can use. It reads the docs, writes the code, runs it against the real API, and repairs its own mistakes.
+### API docs in. Tested AI tools out.
 
-![ToolSmith repairing a broken tool](docs/screenshot.png)
+An AI agent that reads API documentation, writes the tools, runs them against the real API and repairs its own mistakes.
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-10202E?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+
+[How it works](#how-it-works) · [Run it yourself](#run-it-yourself) · [Results](#results) · [Limitations](#limitations) · [Author](#author)
+
+</div>
+
+---
+
+<img src="docs/screenshot.png" alt="ToolSmith demo: the forecast tool fails, is repaired twice, then passes" width="100%">
+
+**17 of 18 tools worked on five real APIs it had never seen.** The [results](#results) include what failed and why.
+
+## Why it exists
+
+AI assistants can only use an app if someone writes a connector for it, called an MCP tool. That means reading the docs, writing the code, testing it and fixing it. ToolSmith does those steps for you.
 
 ## How it works
 
@@ -18,11 +39,13 @@ flowchart LR
 
 Only tools that pass go into the finished server.
 
-## Try it
+## Run it yourself
 
 You need Node 22.13 or newer.
 
 ```bash
+git clone https://github.com/ranjith-nayak/ToolSmith.git
+cd ToolSmith
 npm install
 npm start
 ```
@@ -70,7 +93,12 @@ Measured on 27 December 2026 with `gemini-3.1-flash-lite`, making real calls to 
 
 Full results: [new APIs](evals/RESULTS-new-apis.md) and [development APIs](evals/RESULTS.md). The code from every attempt is saved beside them. Scores vary between runs, because the model's answers do.
 
-To run them yourself, use `npm run eval` and `npm run eval:new`. Both need a model key.
+To run them yourself, with a model key in `.env`:
+
+```bash
+npm run eval -- --sandbox process
+npm run eval:new -- --sandbox process
+```
 
 ## Tests
 
@@ -79,10 +107,39 @@ npm test
 npm run typecheck
 ```
 
-## Limits
+## Project structure
+
+```text
+ToolSmith/
+├── src/
+│   ├── docs.ts       Loads docs and finds the parts each tool needs
+│   ├── extract.ts    Lists the actions an API offers
+│   ├── generate.ts   Writes the code for each tool
+│   ├── sandbox.ts    Runs that code away from the rest of the program
+│   ├── proxy.ts      Hides keys, blocks writes, records real responses
+│   ├── tester.ts     Decides whether a tool really works
+│   ├── repair.ts     Fixes tools that fail
+│   └── emit.ts       Writes the finished MCP server
+├── web/              The web page
+├── evals/            Benchmarks, results and every attempt's code
+├── examples/         The made-up weather API used by the demo
+└── test/             Automated tests
+```
+
+## Limitations
 
 - The process sandbox reduces risk but does not remove it, so only use docs and APIs you trust. A stricter Docker mode is included (`--sandbox docker`, the command-line default) but has not been tested yet.
 - A passing test means the tool returned the expected fields for one example, not for every input.
 - Docs pages built entirely with JavaScript need to be saved to a file first.
 - API keys are supported. OAuth logins are not.
 - The web page is for your own computer. Don't put it online as it is.
+
+## Author
+
+**Ranjith A R** · [GitHub](https://github.com/ranjith-nayak) · [LinkedIn](https://www.linkedin.com/in/ranjith-a-r) · [Portfolio](https://ranjith-a-r.vercel.app) · [Email](mailto:24ranjith2003@gmail.com)
+
+Questions or ideas? [Open an issue](https://github.com/ranjith-nayak/ToolSmith/issues) or send me an email.
+
+Licensed under [MIT](LICENSE).
+
+If this gave you an idea, a ⭐ helps other people find it.
