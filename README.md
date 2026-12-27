@@ -28,7 +28,7 @@ AI assistants can only use an app if someone writes a connector for it, called a
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[API docs] --> B[Find actions]
   B --> C[Write code]
   C --> D[Test in sandbox]
