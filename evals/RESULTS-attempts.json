@@ -1,0 +1,164 @@
+[
+  {
+    "api": "jsonplaceholder",
+    "tool": "list_posts",
+    "code": "export async function run(args, api) {\n  const query = {};\n  if (args.userId !== undefined) {\n    query.userId = args.userId;\n  }\n  return await api.request({\n    method: 'GET',\n    path: '/posts',\n    query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "jsonplaceholder",
+    "tool": "get_post",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: `/posts/${encodeURIComponent(args.id)}`\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "jsonplaceholder",
+    "tool": "get_post_comments",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: `/posts/${encodeURIComponent(args.id)}/comments`\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "jsonplaceholder",
+    "tool": "list_comments_by_post",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/comments',\n    query: {\n      postId: args.postId\n    }\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "pokeapi",
+    "tool": "get_ability",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: \"GET\",\n    path: `/ability/${encodeURIComponent(args.id)}/`\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "pokeapi",
+    "tool": "list_abilities",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/ability/',\n    query: {\n      limit: args.limit,\n      offset: args.offset\n    }\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "pokeapi",
+    "tool": "get_berry",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: `/berry/${encodeURIComponent(args.id)}/`\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "pokeapi",
+    "tool": "list_berries",
+    "code": "export async function run(args, api) {\n  const { limit, offset } = args;\n  const query = {};\n  if (limit !== undefined) query.limit = limit;\n  if (offset !== undefined) query.offset = offset;\n  \n  return await api.request({\n    method: 'GET',\n    path: '/berry/',\n    query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "open-meteo",
+    "tool": "get_weather_forecast",
+    "code": "export async function run(args, api) {\n  const query = {};\n  if (args.latitude !== undefined) query.latitude = args.latitude;\n  if (args.longitude !== undefined) query.longitude = args.longitude;\n  if (args.hourly !== undefined) query.hourly = args.hourly;\n  if (args.daily !== undefined) query.daily = args.daily;\n  if (args.current !== undefined) query.current = args.current;\n  if (args.timezone !== undefined) query.timezone = args.timezone;\n\n  return await api.request({\n    method: \"GET\",\n    path: \"/v1/forecast\",\n    query: query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "frankfurter",
+    "tool": "get_rates",
+    "code": "export async function run(args, api) {\n  const query = {};\n  if (args.base) {\n    query.base = args.base;\n  }\n  if (args.quotes) {\n    query.quotes = args.quotes;\n  }\n  return await api.request({\n    method: \"GET\",\n    path: \"/v2/rates\",\n    query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "frankfurter",
+    "tool": "get_rate",
+    "code": "export async function run(args, api) {\n  const { base, quote } = args;\n  return await api.request({\n    method: 'GET',\n    path: `/v2/rate/${encodeURIComponent(base)}/${encodeURIComponent(quote)}`\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "frankfurter",
+    "tool": "list_currencies",
+    "code": "export async function run(args, api) {\n  const query = {};\n  if (args.scope) {\n    query.scope = args.scope;\n  }\n  return await api.request({\n    method: 'GET',\n    path: '/v2/currencies',\n    query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "frankfurter",
+    "tool": "list_providers",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/v2/providers'\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "tvmaze",
+    "tool": "search_shows",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/search/shows',\n    query: { q: args.q }\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "tvmaze",
+    "tool": "get_show_details",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: `/shows/${encodeURIComponent(args.id)}`\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "tvmaze",
+    "tool": "search_people",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/search/people',\n    query: { q: args.q }\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "tvmaze",
+    "tool": "get_schedule",
+    "code": "export async function run(args, api) {\n  const query = {};\n  if (args.country) {\n    query.country = args.country;\n  }\n  if (args.date) {\n    query.date = args.date;\n  }\n\n  return await api.request({\n    method: 'GET',\n    path: '/schedule',\n    query: query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "open-library",
+    "tool": "search_books",
+    "code": "export async function run(args, api) {\n  const query = {\n    q: args.q\n  };\n  if (args.limit !== undefined) query.limit = args.limit;\n  if (args.page !== undefined) query.page = args.page;\n\n  return await api.request({\n    method: 'GET',\n    path: '/search.json',\n    query: query\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "open-library",
+    "tool": "search_authors",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/search/authors.json',\n    query: { q: args.q }\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "art-institute",
+    "tool": "search_artworks",
+    "code": "export async function run(args, api) {\n  const query = { q: args.q };\n  if (args.size) {\n    query.size = args.size;\n  }\n  return await api.request({\n    method: 'GET',\n    path: '/artworks/search',\n    query\n  });\n}",
+    "error": "GET /artworks/search?q=monet&size=5 returned 403: <!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-CfSrnrLOKsxdSncdk9frNl&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s"
+  },
+  {
+    "api": "art-institute",
+    "tool": "get_artwork_by_id",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: `/artworks/${encodeURIComponent(args.id)}`\n  });\n}",
+    "error": "GET /artworks/4 returned 403: <!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-QyaldcsvpxFvtScunlQuVz&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s"
+  },
+  {
+    "api": "art-institute",
+    "tool": "search_agents",
+    "code": "export async function run(args, api) {\n  const result = await api.request({\n    method: 'GET',\n    path: '/agents/search',\n    query: { q: args.q }\n  });\n  return result;\n}",
+    "error": "GET /agents/search?q=Picasso returned 403: <!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-tm1v6pOZ4jUK0eWaoAIVQW&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s"
+  },
+  {
+    "api": "art-institute",
+    "tool": "get_artwork_manifest",
+    "code": "export async function run(args, api) {\n  const id = encodeURIComponent(args.id);\n  return await api.request({\n    method: 'GET',\n    path: `/artworks/${id}/manifest`\n  });\n}",
+    "error": "GET /artworks/4/manifest returned 403: <!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-icT70LTy4wIZJcApS5Hq3G&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s"
+  },
+  {
+    "api": "dog-ceo",
+    "tool": "list_all_breeds",
+    "code": "export async function run(args, api) {\n  const response = await api.request({\n    method: 'GET',\n    path: '/breeds/list/all'\n  });\n  return response;\n}",
+    "error": null
+  },
+  {
+    "api": "chuck-norris",
+    "tool": "get_random_joke",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/jokes/random'\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "chuck-norris",
+    "tool": "search_jokes",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/jokes/search',\n    query: { query: args.query }\n  });\n}",
+    "error": null
+  },
+  {
+    "api": "chuck-norris",
+    "tool": "get_categories",
+    "code": "export async function run(args, api) {\n  return await api.request({\n    method: 'GET',\n    path: '/jokes/categories'\n  });\n}",
+    "error": null
+  }
+]

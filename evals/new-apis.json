@@ -1,0 +1,7 @@
+[
+  { "name": "hacker-news", "docs": "https://raw.githubusercontent.com/HackerNews/API/master/README.md", "api": "https://hacker-news.firebaseio.com/v0" },
+  { "name": "crossref", "docs": "https://raw.githubusercontent.com/CrossRef/rest-api-doc/master/README.md", "api": "https://api.crossref.org" },
+  { "name": "datamuse", "docs": "https://www.datamuse.com/api/", "api": "https://api.datamuse.com" },
+  { "name": "us-weather", "docs": "https://www.weather.gov/documentation/services-web-api", "api": "https://api.weather.gov" },
+  { "name": "open-brewery", "docs": "https://www.openbrewerydb.org/documentation", "api": "https://api.openbrewerydb.org/v1" }
+]

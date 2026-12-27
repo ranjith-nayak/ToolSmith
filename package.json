@@ -1,0 +1,29 @@
+{
+  "name": "toolsmith",
+  "version": "1.0.0",
+  "description": "Turns API documentation into tested MCP tools for AI agents.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "tsx src/web.ts",
+    "check": "tsx src/check.ts",
+    "demo": "tsx src/demo.ts",
+    "build-tools": "tsx src/cli.ts",
+    "eval": "tsx evals/run.ts",
+    "eval:new": "tsx evals/run.ts --set new-apis",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

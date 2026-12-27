@@ -1,0 +1,11 @@
+[
+  { "name": "jsonplaceholder", "docs": "https://jsonplaceholder.typicode.com/guide/", "api": "https://jsonplaceholder.typicode.com" },
+  { "name": "pokeapi", "docs": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/openapi.yml", "api": "https://pokeapi.co/api/v2" },
+  { "name": "open-meteo", "docs": "https://open-meteo.com/en/docs", "api": "https://api.open-meteo.com" },
+  { "name": "frankfurter", "docs": "https://frankfurter.dev/", "api": "https://api.frankfurter.dev" },
+  { "name": "tvmaze", "docs": "https://www.tvmaze.com/api", "api": "https://api.tvmaze.com" },
+  { "name": "open-library", "docs": "https://openlibrary.org/dev/docs/api/search", "api": "https://openlibrary.org" },
+  { "name": "art-institute", "docs": "https://raw.githubusercontent.com/art-institute-of-chicago/data-aggregator/develop/docs/.sections/endpoints.md", "api": "https://api.artic.edu/api/v1" },
+  { "name": "dog-ceo", "docs": "https://dog.ceo/dog-api/documentation/", "api": "https://dog.ceo/api" },
+  { "name": "chuck-norris", "docs": "https://api.chucknorris.io/", "api": "https://api.chucknorris.io" }
+]

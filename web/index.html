@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ToolSmith</title>
+<style>
+:root{--ink:#10202e;--soft:#4b6172;--line:#c3d0d9;--bg:#dfe7ec;--panel:#f1f5f7;--hot:#c93d0b;--ok:#0a7f52;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:34px;letter-spacing:-1px;margin:0;line-height:1.1}h1 span{color:var(--hot)}h2{font-size:20px;margin:0 0 14px}
+.sub{color:var(--soft);margin:6px 0 24px}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.box{background:#fff;border-radius:14px;padding:22px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+input,select{width:100%;font:inherit;padding:9px 11px;border:1px solid #8499a7;border-radius:8px;background:#fff;color:inherit}
+button{font:inherit;font-weight:650;border-radius:8px;padding:11px 16px;cursor:pointer;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+button.main{background:var(--hot);border-color:var(--hot);color:#fff}button:disabled{opacity:.5;cursor:default}
+form button,#demo{width:100%;margin-top:18px}
+:focus-visible{outline:3px solid #2f7fd1;outline-offset:2px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.tool{border:1px solid var(--line);border-radius:10px;margin-top:12px;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:14px 16px;background:var(--panel)}
+.name{font:600 16px Consolas,Menlo,monospace}.state{margin-left:auto;font-weight:650;font-size:14px;color:var(--soft)}
+.state.ok{color:var(--ok)}.state.bad{color:var(--bad)}.desc{width:100%;font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--line)}summary{padding:10px 16px;cursor:pointer;font-size:14px}
+summary b.ok{color:var(--ok)}summary b.bad{color:var(--bad)}
+pre{margin:0;padding:14px 16px;background:var(--ink);color:#dce8ef;font:13px/1.55 Consolas,Menlo,monospace;overflow:auto;max-height:340px}
+.err{padding:10px 16px;font-size:14px;background:#fdeceb;color:#7c1a14;overflow-wrap:anywhere}
+#msg.bad{color:var(--bad);font-weight:600}#done{margin-top:20px}#done pre{border-radius:8px;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Tool<span>Smith</span></h1><p class="sub">Turns API docs into tested tools for AI agents.</p>
+<div class="grid">
+<section class="box">
+  <h2>Build tools</h2>
+  <form id="form">
+    <label for="docs" style="margin-top:0">Link to the API's docs</label><input id="docs" required placeholder="https://api.example.com/docs">
+    <label for="api">API address</label><input id="api" type="url" required placeholder="https://api.example.com">
+    <label for="name">Name</label><input id="name" required pattern="[a-z0-9][a-z0-9\-]*" value="my-api">
+    <label for="authIn">API key</label>
+    <select id="authIn"><option value="none">Not needed</option><option value="header">Send in a header</option><option value="query">Send in the address</option></select>
+    <div id="authRow" hidden><label for="authName">Header or parameter name</label><input id="authName" placeholder="X-Api-Key"><p class="note">The key itself is read from API_KEY in your .env file.</p></div>
+    <label for="sandbox">Test code in</label>
+    <select id="sandbox"><option value="docker">Docker (safest)</option><option value="process">A limited process (weaker)</option></select>
+    <button class="main" id="go">Build</button><p class="note" id="status"></p>
+  </form>
+  <hr>
+  <button id="demo" style="margin-top:0">Run the demo</button><p class="note">Uses a made-up weather API and scripted AI replies. Free, no key needed.</p>
+</section>
+<section class="box">
+  <h2>Progress</h2><div id="msg" role="status">Run the demo to see a tool break and get repaired.</div>
+  <div id="tools"></div><div id="done"></div>
+</section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+let tools={},ready=false,running=false;
+const say=(text,bad)=>{$('msg').textContent=text;$('msg').className=bad?'bad':''};
+const buttons=()=>{$('demo').disabled=running;$('go').disabled=running||!ready};
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  ready=s.model;buttons();
+  $('status').textContent=!s.model?'To build from real docs, add your AI model details to .env and restart.':!s.docker?"Docker isn't running, so the limited process is selected.":'';
+  if(!s.docker)$('sandbox').value='process';
+});
+buttons();
+$('authIn').onchange=()=>{const on=$('authIn').value!=='none';$('authRow').hidden=!on;$('authName').required=on};
+const on={
+  reading(){say('Reading the docs')},
+  actions(e){
+    say(`Found ${e.actions.length} actions`);
+    for(const a of e.actions){
+      const box=el('div','tool'),head=el('div','head'),state=el('span','state','Waiting');
+      head.append(el('span','name',a.name),state,el('span','desc',a.description));box.append(head);$('tools').append(box);
+      tools[a.name]={box,state,n:0};
+    }
+  },
+  writing(e){tools[e.tool].state.textContent='Writing code';say(`Building ${e.tool}`)},
+  attempt(e){
+    const t=tools[e.tool],r=e.attempt.result;t.n++;
+    const d=el('details'),s=el('summary');
+    s.append(t.n===1?'First version ':`Repair ${t.n-1} `,el('b',r.passed?'ok':'bad',r.passed?'passed':'failed'));
+    d.append(s);if(!r.passed)d.append(el('div','err',r.error));
+    d.append(el('pre','',e.attempt.code));
+    if(r.passed)d.append(el('div','note','Result of the test run'),el('pre','',JSON.stringify(r.output,null,2).slice(0,3000)));
+    d.querySelectorAll('.note').forEach(n=>n.style.padding='0 16px 8px');
+    t.box.append(d);if(!r.passed)t.state.textContent='Repairing';
+  },
+  waiting(e){say(`The AI provider is busy. Trying again in ${e.seconds} seconds`)},
+  tool(e){
+    const s=tools[e.tool].state;s.className='state '+(e.passed?'ok':'bad');
+    s.textContent=!e.passed?'Not fixed':e.repairs?`Passed after ${e.repairs} ${e.repairs===1?'repair':'repairs'}`:'Passed first time';
+    if(e.loose)s.textContent+=', lighter check';
+  },
+  done(e){
+    say(`${e.passed} of ${e.total} tools passed`);
+    if(!e.file)return;
+    $('done').append(el('h2','','Your MCP server is ready'),el('div','',e.demo?'The demo API has stopped, so this server is an example to look at. Build from real docs to get one you can use.':'Add this to your AI app\'s MCP settings:'));
+    const text=JSON.stringify(e.config,null,2),copy=el('button','','Copy');
+    copy.onclick=async()=>{await navigator.clipboard.writeText(text);copy.textContent='Copied'};
+    $('done').append(el('pre','',text),copy);
+  },
+  error(e){say(e.message,true)}
+};
+async function run(body){
+  running=true;buttons();tools={};$('tools').replaceChildren();$('done').replaceChildren();say('Starting');
+  try{
+    const res=await fetch('/api/build',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    if(!res.ok)throw new Error((await res.json()).error);
+    const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+    for(;;){const{done,value}=await reader.read();if(done)break;buf+=value;const lines=buf.split('\n');buf=lines.pop();for(const l of lines){const e=JSON.parse(l);on[e.type]?.(e)}}
+  }catch(e){say(e.message,true)}
+  running=false;buttons();
+}
+$('demo').onclick=()=>run({mode:'demo'});
+$('form').onsubmit=e=>{e.preventDefault();run({mode:'real',docs:$('docs').value.trim(),api:$('api').value.trim(),name:$('name').value,sandbox:$('sandbox').value,authIn:$('authIn').value,authName:$('authName').value.trim()})};
+</script></body></html>
