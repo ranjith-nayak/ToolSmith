@@ -19,6 +19,8 @@ An AI agent that reads API documentation, writes the tools, runs them against th
 
 <img src="docs/screenshot.png" alt="ToolSmith demo: the forecast tool fails, is repaired twice, then passes" width="100%">
 
+**Watch:** [ToolSmith in 56 seconds](https://youtu.be/_ZPIoVlHHfk)
+
 **17 of 18 tools worked on five real APIs it had never seen.** The [results](#results) include what failed and why.
 
 ## Why it exists
