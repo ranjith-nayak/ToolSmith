@@ -12,6 +12,21 @@ export interface Proxy {
 }
 
 /**
+ * Remove the key from a response, in every form an API is likely to repeat it:
+ * as sent, without its "Bearer" prefix, and encoded inside a link or JSON string.
+ */
+function hideKey(text: string, key: string): string {
+  const forms = [key, key.trim().split(/\s+/).at(-1)!].flatMap((k) => {
+    const encoded = [encodeURIComponent(k), new URLSearchParams({ k }).toString().slice(2)];
+    const json = JSON.stringify(k).slice(1, -1);
+    return [k, ...encoded, ...encoded.map((e) => e.replace(/%../g, (h) => h.toLowerCase())), json, json.replaceAll("/", "\\/")];
+  });
+  // Longest first, so a short form can't leave part of a longer one behind.
+  return [...new Set(forms)].filter(Boolean).sort((a, b) => b.length - a.length)
+    .reduce((t, form) => t.replaceAll(form, "[hidden]"), text);
+}
+
+/**
  * Sits between the sandbox and the real API, for three reasons:
  *  - it adds the API key itself, so generated code never sees the key
  *  - it blocks write requests, so testing can't change real data
@@ -42,7 +57,7 @@ export async function startProxy(opts: { baseUrl: string; auth?: Auth; allowWrit
         opts.auth,
       );
       let text = await upstream.text();
-      if (opts.auth) text = text.replaceAll(opts.auth.value, "[hidden]");
+      if (opts.auth) text = hideKey(text, opts.auth.value);
       if (upstream.ok) responses.push(text);
       reply(upstream.status, text, upstream.headers.get("content-type") ?? "text/plain");
     } catch (e) {

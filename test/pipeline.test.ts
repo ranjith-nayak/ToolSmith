@@ -118,6 +118,27 @@ test("the API key reaches the API but not the generated code or another site", a
   }
 });
 
+test("the API key stays hidden when the API repeats it in another form", async () => {
+  // APIs often echo the token without "Bearer", or put the key in a "next page" link.
+  const echo = createServer((q, s) => s.end(JSON.stringify({ token: q.headers.authorization?.split(" ")[1], next: `${q.url}&page=2` })));
+  await new Promise<void>((r) => echo.listen(0, "127.0.0.1", r));
+  const baseUrl = `http://127.0.0.1:${(echo.address() as AddressInfo).port}`;
+  try {
+    for (const auth of [
+      { in: "header" as const, name: "authorization", value: "Bearer s3cret-token" },
+      { in: "query" as const, name: "key", value: "s3cret+a/b==" },
+    ]) {
+      const proxy = await startProxy({ baseUrl, auth });
+      const text = await (await fetch(`${proxy.url}list?a=1`)).text();
+      proxy.close();
+      assert.ok(!text.includes("s3cret"), text);
+      assert.ok(text.includes("[hidden]") && text.includes("page=2"));
+    }
+  } finally {
+    echo.close();
+  }
+});
+
 test("docs go in and a working MCP server comes out, repaired tool included", async () => {
   const docs = await loadDocs("examples/skycast/docs.md");
   const reports = await runPipeline({ llm: new ScriptedLLM(), docs, baseUrl: api.url, sandbox: "process" });
